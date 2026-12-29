@@ -1,7 +1,8 @@
 # Classic ESP32 (ESP32-WROOM-32, for example the 30-pin dev board) + CC1101.
-# Different pins? Set any of these substitutions in your own config.
+# Different board or pins? Set any of these substitutions in your own config.
 
 substitutions:
+  board: esp32dev               # any ESP32 board name ESPHome knows
   clk_pin: GPIO18
   miso_pin: GPIO19
   mosi_pin: GPIO23
@@ -10,7 +11,7 @@ substitutions:
   gdo2_pin: GPIO16
 
 esp32:
-  board: esp32dev
+  board: ${board}
   framework:
     type: esp-idf
 

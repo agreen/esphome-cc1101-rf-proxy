@@ -89,6 +89,7 @@ Set any of these under `substitutions:` in your own config:
 | `output_power` | `"10"` | Transmit power in dBm. 10 is the maximum |
 | `start_frequency` | `"433920000"` | Hz it listens on until the first send |
 | `initial_offset_ppm` | `"0"` | Frequency Offset on a new board. After that, change it in Home Assistant |
+| `board` | `esp32dev` or `nodemcuv2` | The ESPHome name of your board |
 | `clk_pin`, `miso_pin`, `mosi_pin`, `cs_pin`, `gdo0_pin`, `gdo2_pin` | see Wiring | Pins, written like `GPIO4` |
 
 What you may send, and at what power, depends on where you live.
@@ -111,10 +112,36 @@ small or known:
 For example, 433.920 MHz that comes out as 433.900 needs +46.1 ppm. One value is right for all frequencies, because the
 error comes from the module's crystal.
 
-## Another board
+## A different board or different wiring
 
-Copy a file in [`boards`](boards), change the chip and pins, and keep its `packages:` part. Board files hold only the chip,
-pins and radio, so a config that uses one directly needs its own `logger`, `api`, `ota` and `wifi`.
+The package comes with a default board and pins, and your own config wins over both. Put what differs under
+`substitutions:`, for example only two pins:
+
+```yaml
+substitutions:
+  gdo0_pin: GPIO25
+  gdo2_pin: GPIO26
+```
+
+The board works the same way. [`examples/esp32-c3.yaml`](examples/esp32-c3.yaml) runs the package on an ESP32-C3 with its
+own wiring:
+
+```yaml
+substitutions:
+  board: esp32-c3-devkitm-1
+  clk_pin: GPIO4
+  miso_pin: GPIO5
+  mosi_pin: GPIO6
+  cs_pin: GPIO7
+  gdo0_pin: GPIO10
+  gdo2_pin: GPIO3
+```
+
+It compiles, but has not been run on a board. On another ESP32 type, set all the pins, because the defaults may not
+exist or may be in use there. An ESP8266 is a different chip family, so it has its own firmware file.
+
+To leave out the Wi-Fi hotspot and the other extras, point at a file in [`boards`](boards) instead. Those hold only the
+chip, pins and radio, so your config then needs its own `logger`, `api`, `ota` and `wifi`.
 
 | File | What it holds |
 | --- | --- |

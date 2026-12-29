@@ -1,7 +1,8 @@
 # ESP8266 (NodeMCU v2, D1 mini and similar) + CC1101. Compiles, but has NOT been run on a board yet.
-# Different pins? Set any of these substitutions in your own config.
+# Different board or pins? Set any of these substitutions in your own config.
 
 substitutions:
+  board: nodemcuv2
   clk_pin: GPIO14               # D5
   miso_pin: GPIO12              # D6
   mosi_pin: GPIO13              # D7
@@ -10,7 +11,7 @@ substitutions:
   gdo2_pin: GPIO4               # D2
 
 esp8266:
-  board: nodemcuv2
+  board: ${board}
 
 spi:
   clk_pin: ${clk_pin}

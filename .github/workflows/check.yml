@@ -1,9 +1,6 @@
 name: Check
 
-on:
-  push:
-    branches: [main]
-  pull_request:
+on: [push, pull_request]
 
 permissions:
   contents: read
@@ -14,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [cc1101-rf-proxy-esp32, cc1101-rf-proxy-esp8266, examples/esp32, examples/esp8266]
+        config: [cc1101-rf-proxy-esp32, cc1101-rf-proxy-esp8266, examples/esp32, examples/esp8266, examples/esp32-c3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
