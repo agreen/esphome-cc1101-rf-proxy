@@ -1,22 +1,25 @@
-# Your own config for an ESP8266 board, for ESPHome Device Builder. Put the three secrets in Device Builder's own secrets.
+# Your own config for an ESP8266 board, for ESPHome Device Builder. The secrets go in Device Builder's own Secrets.
 
-esphome:
+substitutions:
   name: rf-proxy-esp8266
   friendly_name: RF Proxy ESP8266
 
-logger:
+packages:
+  agreen.cc1101-rf-proxy: github://agreen/esphome-cc1101-rf-proxy/cc1101-rf-proxy-esp8266.yaml@main
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
 
 api:
   encryption:
     key: !secret api_encryption_key
 
 ota:
-  - platform: esphome
-    encryption:                 # wireless updates use the same key
+  - id: !extend ota_esphome
+    encryption:                 # wireless updates need the same key
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
-
-packages:
-  rf_proxy: github://agreen/esphome-cc1101-rf-proxy/boards/esp8266-nodemcu.yaml@main

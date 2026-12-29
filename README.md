@@ -31,26 +31,50 @@ ESPHome warns that GPIO5 is a strapping pin on the ESP32. That is fine here, bec
 
 ## Install
 
-### Write your own config in Device Builder
+### Write the config in Device Builder
 
-Create a device in ESPHome Device Builder and use [`examples/esp32.yaml`](examples/esp32.yaml) or
-[`examples/esp8266.yaml`](examples/esp8266.yaml) as its config. The part that matters is:
+Create a device in ESPHome Device Builder and give it this config
+([`examples/esp32.yaml`](examples/esp32.yaml), or [`examples/esp8266.yaml`](examples/esp8266.yaml) for an ESP8266):
 
 ```yaml
+substitutions:
+  name: rf-proxy-esp32
+  friendly_name: RF Proxy ESP32
+
 packages:
-  rf_proxy: github://agreen/esphome-cc1101-rf-proxy/boards/esp32-wroom.yaml@main
+  agreen.cc1101-rf-proxy: github://agreen/esphome-cc1101-rf-proxy/cc1101-rf-proxy-esp32.yaml@main
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - id: !extend ota_esphome
+    encryption:                 # wireless updates need the same key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
 ```
 
 Wi-Fi details and keys stay in your own config and secrets. The first install on a new board goes over USB.
+
+If the board can't join your Wi-Fi it opens a hotspot without a password, and anyone who joins that can load new firmware.
+To close it off, add `ap: password: ...` under `wifi:`.
 
 ### Or flash first and let Device Builder adopt it
 
 1. Install [`cc1101-rf-proxy-esp32.yaml`](cc1101-rf-proxy-esp32.yaml) on the board over USB. It contains no Wi-Fi details or keys.
 2. Give the board your Wi-Fi details, over USB from [web.esphome.io](https://web.esphome.io/) or by joining its hotspot.
 3. Device Builder shows it as discovered. Choose to take control of it, and it writes the config for you.
+4. Add the `ota:` lines from the example, so wireless updates need your key.
 
-Until you adopt it, anyone on your network can update the board, so don't leave it like that. Adoption only works while
-this repository is public.
+Until you adopt it, anyone on your network can update the board, so don't leave it like that.
 
 ## Settings
 
@@ -85,13 +109,14 @@ error comes from the module's crystal.
 
 ## Another board
 
-Copy a file in [`boards`](boards), change the chip and pins, and keep its `packages:` part.
+Copy a file in [`boards`](boards), change the chip and pins, and keep its `packages:` part. Board files hold only the chip,
+pins and radio, so a config that uses one directly needs its own `logger`, `api`, `ota` and `wifi`.
 
 | File | What it holds |
 | --- | --- |
 | `packages/radio.yaml` | Send, receive, tuning and the Home Assistant entities |
 | `boards/` | Chip and pins for each board |
-| `cc1101-rf-proxy-esp32.yaml` | Firmware for a new board, ready to adopt |
+| `cc1101-rf-proxy-*.yaml` | Complete firmware for a new board, ready to adopt. This is what your config points to |
 | `examples/` | Configs to copy |
 
 ## License
