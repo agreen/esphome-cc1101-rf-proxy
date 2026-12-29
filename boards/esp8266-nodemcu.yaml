@@ -1,0 +1,21 @@
+# ESP8266 (NodeMCU v2, D1 mini and similar) + CC1101. Compiles, but has NOT been run on a board yet.
+# Different pins? Set any of these substitutions in your own config.
+
+substitutions:
+  clk_pin: GPIO14               # D5
+  miso_pin: GPIO12              # D6
+  mosi_pin: GPIO13              # D7
+  cs_pin: GPIO15                # D8
+  gdo0_pin: GPIO5               # D1
+  gdo2_pin: GPIO4               # D2
+
+esp8266:
+  board: nodemcuv2
+
+spi:
+  clk_pin: ${clk_pin}
+  miso_pin: ${miso_pin}
+  mosi_pin: ${mosi_pin}
+
+packages:
+  radio: !include ../packages/radio.yaml

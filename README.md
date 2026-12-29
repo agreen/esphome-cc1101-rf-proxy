@@ -1,0 +1,95 @@
+# CC1101 RF proxy for ESPHome
+
+Turns an ESP32 and a cheap CC1101 radio module into a transmitter and receiver for Home Assistant's
+[radio frequency](https://www.home-assistant.io/integrations/radio_frequency/) platform.
+
+CC1101 modules are often tens of ppm off frequency, which can be enough for a device to ignore them. A **Frequency
+Offset** setting in Home Assistant corrects that.
+
+> **Status: early.** This radio setup has switched a real 304 MHz fan light from one ESP32 board, as part of a test
+> firmware. The ESP8266 board file compiles but has not been run. Receiving, and sending through Home Assistant, have not
+> been tested yet.
+
+You need ESPHome 2026.12 or later and Home Assistant 2026.5 or later.
+
+## Wiring
+
+Power the CC1101 from **3.3 V, never 5 V**, and attach an antenna before sending.
+
+| CC1101 | ESP32-WROOM-32 | ESP8266 NodeMCU |
+| --- | --- | --- |
+| VCC | 3V3 | 3V3 |
+| GND | GND | GND |
+| SCK | GPIO18 | GPIO14 (D5) |
+| MISO (SO) | GPIO19 | GPIO12 (D6) |
+| MOSI (SI) | GPIO23 | GPIO13 (D7) |
+| CSN | GPIO5 | GPIO15 (D8) |
+| GDO0 (send) | GPIO4 | GPIO5 (D1) |
+| GDO2 (receive) | GPIO16 | GPIO4 (D2) |
+
+ESPHome warns that GPIO5 is a strapping pin on the ESP32. That is fine here, because CSN is high when idle.
+
+## Install
+
+### Write your own config in Device Builder
+
+Create a device in ESPHome Device Builder and use [`examples/esp32.yaml`](examples/esp32.yaml) or
+[`examples/esp8266.yaml`](examples/esp8266.yaml) as its config. The part that matters is:
+
+```yaml
+packages:
+  rf_proxy: github://agreen/esphome-cc1101-rf-proxy/boards/esp32-wroom.yaml@main
+```
+
+Wi-Fi details and keys stay in your own config and secrets. The first install on a new board goes over USB.
+
+### Or flash first and let Device Builder adopt it
+
+1. Install [`cc1101-rf-proxy-esp32.yaml`](cc1101-rf-proxy-esp32.yaml) on the board over USB. It contains no Wi-Fi details or keys.
+2. Give the board your Wi-Fi details, over USB from [web.esphome.io](https://web.esphome.io/) or by joining its hotspot.
+3. Device Builder shows it as discovered. Choose to take control of it, and it writes the config for you.
+
+Until you adopt it, anyone on your network can update the board, so don't leave it like that. Adoption only works while
+this repository is public.
+
+## Settings
+
+Set any of these under `substitutions:` in your own config:
+
+| Name | Default | What it is |
+| --- | --- | --- |
+| `output_power` | `"10"` | Transmit power in dBm. 10 is the maximum |
+| `start_frequency` | `"433920000"` | Hz it listens on until the first send |
+| `initial_offset_ppm` | `"0"` | Frequency Offset on a new board. After that, change it in Home Assistant |
+| `clk_pin`, `miso_pin`, `mosi_pin`, `cs_pin`, `gdo0_pin`, `gdo2_pin` | see Wiring | Pins, written like `GPIO4` |
+
+What you may send, and at what power, depends on where you live.
+
+## What you get in Home Assistant
+
+- **RF Transmitter** and **RF Receiver**, for integrations that use the radio frequency platform. The receiver listens on
+  the last frequency used. The CC1101 covers 300-348, 387-464 and 779-928 MHz, and other requests are refused.
+- **Frequency Offset**: the correction in ppm, from -200 to 200. Positive tunes higher. The board remembers it.
+
+## Finding your offset
+
+Every module needs its own value. Leave it at 0 if your devices respond well. Otherwise, with an SDR whose own error is
+small or known:
+
+1. Set Frequency Offset to 0 and send something at a known frequency.
+2. Measure the frequency that really came out.
+3. Set the offset to `(wanted - measured) / wanted * 1000000`.
+
+For example, 433.920 MHz that comes out as 433.900 needs +46.1 ppm. One value is right for all frequencies, because the
+error comes from the module's crystal.
+
+## Another board
+
+Copy a file in [`boards`](boards), change the chip and pins, and keep its `packages:` part.
+
+| File | What it holds |
+| --- | --- |
+| `packages/radio.yaml` | Send, receive, tuning and the Home Assistant entities |
+| `boards/` | Chip and pins for each board |
+| `cc1101-rf-proxy-esp32.yaml` | Firmware for a new board, ready to adopt |
+| `examples/` | Configs to copy |

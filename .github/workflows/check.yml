@@ -1,0 +1,28 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [cc1101-rf-proxy-esp32, examples/esp32, examples/esp8266]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install esphome==2026.12.2
+      - name: Compile the files in this commit, with made-up secrets
+        run: |
+          sed -E 's#github://agreen/esphome-cc1101-rf-proxy/(boards/.*)@main#!include \1#' ${{ matrix.config }}.yaml > ci.yaml
+          printf 'wifi_ssid: ci\nwifi_password: ci-password\napi_encryption_key: "%s"\n' "$(head -c32 /dev/urandom | base64)" > secrets.yaml
+          esphome compile ci.yaml

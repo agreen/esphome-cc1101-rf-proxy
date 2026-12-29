@@ -1,0 +1,37 @@
+# The firmware for a new ESP32 board. It holds no Wi-Fi details or keys. Once the board is on your network,
+# ESPHome Device Builder offers to take it over ("adopt" it) and writes a small config that points back here.
+
+substitutions:
+  name: cc1101-rf-proxy
+  friendly_name: CC1101 RF Proxy
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: true     # so two new boards do not clash
+  min_version: 2026.12.0
+  project:
+    name: agreen.cc1101-rf-proxy
+    version: "0.1.0"
+
+dashboard_import:
+  package_import_url: github://agreen/esphome-cc1101-rf-proxy/cc1101-rf-proxy-esp32.yaml@main
+
+logger:
+
+api:
+  encryption:                   # no key here: your own config sets one
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+
+wifi:
+  ap:                           # hotspot for entering your Wi-Fi details on a new board
+
+captive_portal:
+
+improv_serial:                  # or enter them over USB from web.esphome.io
+
+packages:
+  board: !include boards/esp32-wroom.yaml
