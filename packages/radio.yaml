@@ -5,7 +5,10 @@
 # (receiving). The ids cc1101_radio and frequency_offset are stable, so add-ons can use them.
 
 substitutions:
-  start_frequency: "433920000"  # Hz, where it listens until the first send
+  # Listens here whenever it isn't sending. This window, 303.95 to 304.35 MHz, covers the fan remotes measured at
+  # 304.01, 304.19 and 304.28 MHz. The next narrower filter, 325 kHz, would leave them only about 25 kHz to spare.
+  listen_frequency: "304150000" # Hz
+  filter_bandwidth: "406kHz"
   output_power: "10"            # dBm, 10 is the most the CC1101 can do
   initial_offset_ppm: "0"       # the offset on a new board, until it is changed in Home Assistant
 
@@ -25,16 +28,18 @@ cc1101:
   gdo0_pin:
     number: ${gdo0_pin}
     allow_other_uses: true
-  frequency: ${start_frequency}Hz
+  frequency: ${listen_frequency}Hz
+  filter_bandwidth: ${filter_bandwidth}
+  if_frequency: 203kHz          # half the filter width, so the chip's blind spot at 0 Hz stays at the edge of the window
   modulation_type: ASK/OOK
   packet_mode: false
   output_power: ${output_power}
   foc_limit: Disabled           # the chip's automatic frequency correction does not work on OOK
 
 globals:
-  - id: requested_hz            # last frequency asked for, before the offset is added
+  - id: requested_hz            # frequency to tune to, before the offset is added
     type: uint32_t
-    initial_value: ${start_frequency}
+    initial_value: ${listen_frequency}
   - id: sending
     type: bool
     initial_value: "false"
@@ -95,6 +100,11 @@ remote_transmitter:
       - globals.set:
           id: sending
           value: "false"
+      # All repeats are out: go back to listening
+      - globals.set:
+          id: requested_hz
+          value: ${listen_frequency}
+      - script.execute: tune_radio
 
 remote_receiver:
   id: rf_rx
@@ -121,7 +131,7 @@ radio_frequency:
             ESP_LOGW("rf_proxy", "Refused: the CC1101 cannot tune to %.3f MHz, nothing sent", hz / 1e6f);
           }
 
-  # Listens on the last frequency used
+  # Listens around listen_frequency
   - platform: ir_rf_proxy
     id: rf_proxy_rx
     name: "RF Receiver"

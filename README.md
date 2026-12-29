@@ -87,7 +87,8 @@ Set any of these under `substitutions:` in your own config:
 | Name | Default | What it is |
 | --- | --- | --- |
 | `output_power` | `"10"` | Transmit power in dBm. 10 is the maximum |
-| `start_frequency` | `"433920000"` | Hz it listens on until the first send |
+| `listen_frequency` | `"304150000"` | Middle of the range it listens to, in Hz |
+| `filter_bandwidth` | `"406kHz"` | Width of that range |
 | `initial_offset_ppm` | `"0"` | Frequency Offset on a new board. After that, change it in Home Assistant |
 | `board` | `esp32dev` or `nodemcuv2` | The ESPHome name of your board |
 | `clk_pin`, `miso_pin`, `mosi_pin`, `cs_pin`, `gdo0_pin`, `gdo2_pin` | see Wiring | Pins, written like `GPIO4` |
@@ -96,8 +97,9 @@ What you may send, and at what power, depends on where you live.
 
 ## What you get in Home Assistant
 
-- **RF Transmitter** and **RF Receiver**, for integrations that use the radio frequency platform. The receiver listens on
-  the last frequency used. The CC1101 covers 300-348, 387-464 and 779-928 MHz, and other requests are refused.
+- **RF Transmitter** and **RF Receiver**, for integrations that use the radio frequency platform. The receiver
+  listens from 303.95 to 304.35 MHz, which covers several ceiling fan remotes, and returns there after each send. The
+  transmitter covers 300-348, 387-464 and 779-928 MHz, and other requests are refused.
 - **Frequency Offset**: the correction in ppm, from -200 to 200. Positive tunes higher. The board remembers it.
 
 ## Finding your offset
