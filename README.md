@@ -93,3 +93,7 @@ Copy a file in [`boards`](boards), change the chip and pins, and keep its `packa
 | `boards/` | Chip and pins for each board |
 | `cc1101-rf-proxy-esp32.yaml` | Firmware for a new board, ready to adopt |
 | `examples/` | Configs to copy |
+
+## License
+
+[MIT](LICENSE)
