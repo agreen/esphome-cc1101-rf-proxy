@@ -3,13 +3,13 @@
 # ESPHome Device Builder offers to take it over ("adopt" it) and writes a small config that points back here.
 
 substitutions:
-  name: cc1101-rf-proxy
-  friendly_name: CC1101 RF Proxy
+  name: rf-proxy
+  friendly_name: RF Proxy
 
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  name_add_mac_suffix: true     # so two new boards do not clash
+  name_add_mac_suffix: true     # rf-proxy-a1b2c3, from the MAC address, so several boards can coexist
   min_version: 2026.12.0
   project:
     name: agreen.cc1101-rf-proxy

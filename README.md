@@ -38,15 +38,15 @@ Create a device in ESPHome Device Builder and give it this config
 
 ```yaml
 substitutions:
-  name: rf-proxy-esp32
-  friendly_name: RF Proxy ESP32
+  name: rf-proxy-a1b2c3         # any unique name. Boards you adopt get the end of their MAC address here
+  friendly_name: RF Proxy a1b2c3
 
 packages:
   agreen.cc1101-rf-proxy: github://agreen/esphome-cc1101-rf-proxy/cc1101-rf-proxy-esp32.yaml@main
 
 esphome:
   name: ${name}
-  name_add_mac_suffix: false
+  name_add_mac_suffix: false    # the name above is already complete
   friendly_name: ${friendly_name}
 
 api:
@@ -61,6 +61,10 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 ```
+
+**More than one board?** Each gets its own config with its own name, such as `rf-proxy-9f3c21`. `name_add_mac_suffix` is
+`true` in the shared firmware file, so new boards name themselves that way, and `false` here, so that Device Builder and
+the board agree on one exact name.
 
 Wi-Fi details and keys stay in your own config and secrets. The first install on a new board goes over USB.
 
