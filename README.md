@@ -6,9 +6,9 @@ Turns an ESP32 and a cheap CC1101 radio module into a transmitter and receiver f
 CC1101 modules are often tens of ppm off frequency, which can be enough for a device to ignore them. A **Frequency
 Offset** setting in Home Assistant corrects that.
 
-> **Status: early.** On one ESP32 board, this package has received two kinds of 304 MHz fan remote, and the same radio
-> setup in a test firmware has switched a real fan light. Sending through Home Assistant, and the return to listening
-> after a send, have not been tested yet. The ESP8266 and ESP32-C3 versions compile but have not been run.
+> **Status: early.** On one ESP32 board, this package has switched a real 304 MHz fan light and then received two kinds of
+> fan remote. Whether Home Assistant gets the received codes has not been checked yet. The ESP8266 and ESP32-C3 versions
+> compile but have not been run.
 
 You need ESPHome 2026.12 or later and Home Assistant 2026.5 or later.
 
